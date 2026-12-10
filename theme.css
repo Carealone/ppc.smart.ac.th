@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --color-primary: #168bd2;
+  --color-primary-contrast: #ffffff;
+  --color-bg: #ffffff;
+  --color-surface: #f1f8fc;
+  --color-text: #17324a;
+  --color-muted: #698196;
+  --color-dark: #103653;
+  --color-line: #dceaf3;
+  --font-heading: 'Kanit', sans-serif;
+  --font-body: 'Noto Sans Thai', sans-serif;
+  --radius: 18px
+}

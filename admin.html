@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>สำหรับเจ้าหน้าที่ | ฝ่ายวิชาการ วิทยาลัยสารพัดช่างพิษณุโลก</title>
+  <style>
+    * { box-sizing: border-box }
+    html, body { margin: 0; height: 100% }
+    body {
+      font-family: system-ui, "Noto Sans Thai", "Segoe UI", sans-serif;
+      background: #0d1f33;
+      color: #e6f1fa
+    }
+    [hidden] { display: none !important }
+
+    /* ---------- หน้าเข้าสู่ระบบ ---------- */
+    #loginView {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(700px 380px at 80% 10%, rgba(22,139,210,.35), transparent 60%),
+        radial-gradient(600px 340px at 10% 90%, rgba(245,158,11,.18), transparent 60%),
+        #0d1f33;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: #fff;
+      color: #17324a;
+      border-radius: 20px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+      padding: 34px 30px 30px;
+    }
+    .login-logo {
+      width: 62px; height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #35c4ff, #062d82);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px; letter-spacing: -1px;
+      margin: 0 auto 14px;
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,.35);
+    }
+    .login-card h1 { margin: 0 0 6px; font-size: 20px; text-align: center }
+    .login-card .sub { margin: 0 0 24px; text-align: center; font-size: 12.5px; color: #698196 }
+    .field { margin-bottom: 15px }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px }
+    .field input {
+      width: 100%;
+      border: 1px solid #cfe2ef;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #f7fbfe;
+      color: #17324a;
+    }
+    .field input:focus { outline: 2px solid #168bd2; outline-offset: 0; background: #fff }
+    .login-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px;
+      background: #168bd2;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .login-btn:hover { background: #0f79bb }
+    .login-error {
+      margin: 0 0 14px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #fdecec;
+      color: #b42318;
+      font-size: 12.5px
+    }
+    .back-link { display: block; text-align: center; margin-top: 18px; font-size: 12.5px; color: #698196 }
+    .login-note { margin-top: 20px; padding-top: 14px; border-top: 1px solid #e3eef6; font-size: 11px; color: #8fa7ba; line-height: 1.6; text-align: center }
+
+    /* ---------- หน้าผู้ดูแล ---------- */
+    #editorView { height: 100%; display: flex; flex-direction: column }
+    .admin-bar {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 10px 16px;
+      background: #0f172a;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      color: #fff;
+    }
+    .admin-bar strong { font-size: 14px }
+    .admin-bar .tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      background: rgba(245,158,11,.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245,158,11,.4);
+      border-radius: 999px;
+      padding: 3px 9px;
+    }
+    .admin-bar .spacer { flex: 1 }
+    .btn {
+      border: 0; border-radius: 8px; padding: 7px 13px;
+      font: 600 13px/1.3 inherit;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-light { background: #e2e8f0; color: #0f172a }
+    .btn-dark { background: #334155; color: #fff }
+    .btn-light:hover { background: #fff }
+    .btn-dark:hover { background: #475569 }
+    .btn-save { background: #f59e0b; color: #111 }
+    .btn-save:hover { background: #fbbf24 }
+    .btn-reset { background: #e2e8f0; color: #0f172a }
+    .btn-reset:hover { background: #fff }
+    .btn-xs { padding: 6px 10px; font-size: 12px }
+
+    .mode-tabs {
+      display: flex; gap: 4px; padding: 4px;
+      background: rgba(255,255,255,.08);
+      border-radius: 10px;
+    }
+    .mode-tab {
+      border: 0; background: transparent; color: #cbd5e1;
+      font: 600 12.5px/1.2 inherit; padding: 6px 12px;
+      border-radius: 7px; cursor: pointer;
+    }
+    .mode-tab:hover { color: #fff }
+    .mode-tab.is-active { background: #f59e0b; color: #111 }
+
+    .page-tabs {
+      display: flex; gap: 4px; padding: 3px;
+      background: rgba(245,158,11,.12);
+      border: 1px solid rgba(245,158,11,.35);
+      border-radius: 9px;
+    }
+    .page-tab {
+      border: 0; background: transparent; color: #fcd34d;
+      font: 600 12px/1.2 inherit; padding: 5px 10px;
+      border-radius: 6px; cursor: pointer;
+    }
+    .page-tab:hover { color: #fff }
+    .page-tab.is-active { background: #f59e0b; color: #111 }
+
+    #editorFrame { flex: 1; width: 100%; border: 0; background: #fff }
+
+    /* ---------- ฟอร์มกรอกข้อมูล ---------- */
+    .form-view { flex: 1; overflow: auto; background: #eef3f8; color: #17324a }
+    .form-shell { max-width: 900px; margin: 0 auto; padding: 26px 18px 40px }
+    .form-head h1 { margin: 0 0 6px; font-size: 21px }
+    .form-head p { margin: 0 0 20px; font-size: 13px; line-height: 1.7; color: #5b7488 }
+    .form-group {
+      background: #fff; border: 1px solid #e2e8f0;
+      border-radius: 14px; margin-bottom: 14px; overflow: hidden;
+    }
+    .form-group summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 17px; cursor: pointer; list-style: none;
+      font-size: 14px; font-weight: 700; background: #f8fafc;
+    }
+    .form-group summary::-webkit-details-marker { display: none }
+    .form-group summary::after { content: "▾"; color: #8399ab; font-size: 12px }
+    .form-group[open] summary::after { content: "▴" }
+    .form-group[open] summary { border-bottom: 1px solid #e2e8f0 }
+    .form-group .count {
+      margin-left: auto; font-size: 11px; font-weight: 600; color: #8399ab;
+    }
+    .fields { padding: 14px 17px 18px; display: grid; gap: 12px }
+    .field-row label {
+      display: block; margin-bottom: 5px;
+      font-size: 12px; font-weight: 600; color: #476178;
+    }
+    .field-row textarea,
+    .field-row input[type="text"] {
+      width: 100%; border: 1px solid #cfe2ef; border-radius: 9px;
+      padding: 9px 11px; background: #f7fbfe; color: #17324a;
+      font: 14px/1.6 inherit; resize: vertical;
+    }
+    .field-row textarea:focus,
+    .field-row input[type="text"]:focus { outline: 2px solid #168bd2; background: #fff }
+
+    .img-row { display: flex; align-items: center; gap: 12px }
+    .img-row .thumb {
+      width: 86px; height: 62px; flex: 0 0 auto;
+      object-fit: cover; border-radius: 9px;
+      border: 1px solid #dbe6ef; background: #eef4f9;
+    }
+    .img-row .info { flex: 1; min-width: 0; font-size: 12px; color: #5b7488; line-height: 1.5 }
+    .img-row .info b { display: block; font-size: 12.5px; color: #17324a; margin-bottom: 2px }
+
+    .color-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+    .color-row input[type="color"] {
+      width: 44px; height: 34px; padding: 0; border: 1px solid #cfe2ef;
+      border-radius: 8px; background: #fff; cursor: pointer;
+    }
+    .color-row .code { font-size: 12.5px; color: #5b7488; font-variant-numeric: tabular-nums }
+
+    .form-actions {
+      position: sticky; bottom: 0; z-index: 5;
+      display: flex; gap: 10px; justify-content: flex-end; align-items: center;
+      margin-top: 18px; padding: 12px 16px;
+      background: rgba(255,255,255,.96);
+      border: 1px solid #e2e8f0; border-radius: 14px;
+      box-shadow: 0 -6px 20px rgba(15,23,42,.06);
+    }
+    .form-actions .note { flex: 1; font-size: 12px; color: #5b7488 }
+    .form-actions .btn { padding: 10px 18px; font-size: 13.5px }
+
+    /* ---------- เมนูหัวข้อด้านซ้าย + แสดงทีละหัวข้อ ---------- */
+    .form-layout {
+      max-width: 1240px; margin: 0 auto;
+      padding: 22px 18px 40px;
+      display: grid; grid-template-columns: 238px minmax(0, 1fr);
+      gap: 18px; align-items: stretch;
+    }
+    .form-nav-col { min-width: 0 }
+    .form-shell { max-width: none; margin: 0; padding: 0 }
+    .form-nav {
+      position: sticky; top: 12px;
+      display: grid; gap: 3px; padding: 10px;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, .05);
+    }
+    .form-nav-title {
+      padding: 4px 9px 9px; font-size: 11.5px; font-weight: 700;
+      color: #8399ab;
+    }
+    .form-nav-btn {
+      display: flex; align-items: baseline; gap: 7px; text-align: left;
+      border: 0; border-left: 3px solid transparent; border-radius: 9px;
+      background: transparent; color: #33506a;
+      font: 600 12.5px/1.45 inherit; padding: 8px 10px;
+      cursor: pointer;
+    }
+    .form-nav-btn:hover { background: #f1f8fd; color: #0d6ba8 }
+    .form-nav-btn.is-active {
+      background: #e8f4fd; color: #0b5c92; border-left-color: #168bd2;
+    }
+    .form-nav-btn .n {
+      flex: 0 0 auto; font-size: 10.5px; font-weight: 700;
+      color: #a3b6c6; font-variant-numeric: tabular-nums;
+    }
+    .form-nav-btn.is-active .n { color: #168bd2 }
+    .form-shell .form-group { display: none }
+    .form-shell .form-group.is-current { display: block }
+
+    @media (max-width: 900px) {
+      .form-layout { grid-template-columns: minmax(0, 1fr); padding: 14px 12px 32px; gap: 12px }
+      .form-nav {
+        position: static; display: flex; gap: 6px;
+        overflow-x: auto; padding: 8px;
+      }
+      .form-nav-title { display: none }
+      .form-nav-btn {
+        flex: 0 0 auto; white-space: nowrap;
+        border-left: 0; border-bottom: 3px solid transparent; border-radius: 8px;
+      }
+      .form-nav-btn.is-active { border-left-color: transparent; border-bottom-color: #168bd2 }
+    }
+
+    #adminToast {
+      position: fixed; left: 50%; bottom: 90px; z-index: 50;
+      transform: translate(-50%, 10px);
+      padding: 10px 18px; border-radius: 10px;
+      background: #16a34a; color: #fff;
+      font: 14px system-ui, "Noto Sans Thai", sans-serif;
+      box-shadow: 0 8px 26px rgba(0,0,0,.25);
+      opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    }
+    #adminToast.is-visible { opacity: 1; transform: translate(-50%, 0) }
+    #adminToast.is-error { background: #dc2626 }
+    #formFrame, #execFrame, #newsFrame, #awardsFrame { position: absolute; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none }
+
+    .news-tabs { display: flex; gap: 4px; padding: 3px; background: #eef4f9; border-radius: 9px; }
+    .news-tab {
+      flex: 1; border: 0; border-radius: 7px; background: transparent;
+      font: 600 12.5px/1.3 inherit; color: #4e6a80; padding: 8px 10px; cursor: pointer;
+    }
+    .news-tab:hover { color: #0d6ba8 }
+    .news-tab.is-active { background: #fff; color: #0b5c92; box-shadow: 0 1px 3px rgba(15,23,42,.12) }
+
+    /* ---------- เพิ่มข่าวใหม่ ---------- */
+    .news-split { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
+    .news-hint {
+      margin: 0; padding: 9px 11px; border-radius: 9px;
+      background: #f1f8fd; border: 1px solid #d9ebf7;
+      font-size: 12px; line-height: 1.6; color: #5b7488;
+    }
+    .news-actions {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding-top: 12px; border-top: 1px solid #e2e8f0;
+    }
+    .news-actions .news-state { flex: 1 1 180px; font-size: 12px; font-weight: 600; color: #5b7488 }
+    .news-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid #eef3f8;
+    }
+    .news-item:last-child { border-bottom: 0 }
+    .news-item img {
+      width: 66px; height: 46px; flex: 0 0 auto;
+      object-fit: cover; border-radius: 7px; border: 1px solid #dbe6ef; background: #eef4f9;
+    }
+    .news-item .txt { flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #5b7488 }
+    .news-item .txt b { display: block; font-size: 13px; color: #17324a; margin-bottom: 2px }
+    .news-item .empty { font-size: 12.5px; color: #7b93a6 }
+    .news-publish {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 12px 14px; border-radius: 10px;
+      background: #fff8e6; border: 1px solid #f5d68a;
+    }
+    .news-publish-txt { flex: 1 1 240px; min-width: 0; font-size: 12px; line-height: 1.6; color: #6b5326 }
+    .news-publish-txt b { display: block; font-size: 13px; color: #4a3a12; margin-bottom: 2px }
+    .news-publish-txt span { display: block }
+    .news-publish-state { font-weight: 600; color: #7a5c14 }
+  </style>
+</head>
+<body>
+  <div id="loginView">
+    <form class="login-card" id="loginForm" autocomplete="on">
+      <div class="login-logo">PPC</div>
+      <h1>สำหรับเจ้าหน้าที่</h1>
+      <p class="sub">เข้าสู่ระบบเพื่อจัดการเนื้อหาหน้าเว็บไซต์<br>ฝ่ายวิชาการ วิทยาลัยสารพัดช่างพิษณุโลก</p>
+
+      <p class="login-error" id="loginError" hidden>ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</p>
+
+      <div class="field">
+        <label for="username">ชื่อผู้ใช้</label>
+        <input type="text" id="username" name="username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">รหัสผ่าน</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+
+      <button class="login-btn" type="submit">เข้าสู่ระบบ</button>
+      <a class="back-link" href="/">← กลับสู่หน้าเว็บไซต์</a>
+      <p class="login-note">ระบบนี้เก็บข้อมูลการแก้ไขไว้ในเบราว์เซอร์ของเครื่องที่ใช้งาน</p>
+    </form>
+  </div>
+
+  <div id="editorView" hidden>
+    <div class="admin-bar">
+      <strong>โหมดจัดการหน้าเว็บ</strong>
+      <span class="tag">STAFF</span>
+      <div class="mode-tabs" role="tablist" aria-label="ช่องทางการแก้ไข">
+        <button class="mode-tab is-active" data-mode="form" type="button" role="tab" aria-selected="true">ฟอร์มกรอกข้อมูล</button>
+        <button class="mode-tab" data-mode="click" type="button" role="tab" aria-selected="false">แก้ไขแบบคลิก</button>
+      </div>
+      <div class="page-tabs" id="pageTabs" role="tablist" aria-label="เลือกหน้าที่จะแก้ไข" hidden>
+        <button class="page-tab is-active" data-page="index" type="button" role="tab" aria-selected="true">หน้าแรก</button>
+        <button class="page-tab" data-page="exec" type="button" role="tab" aria-selected="false">คณะผู้บริหาร</button>
+        <button class="page-tab" data-page="news" type="button" role="tab" aria-selected="false">ข่าวสาร</button>
+        <button class="page-tab" data-page="awards" type="button" role="tab" aria-selected="false">ผลงาน</button>
+      </div>
+      <span class="spacer"></span>
+      <a class="btn btn-light" href="/" target="_blank" rel="noreferrer">เปิดหน้าเว็บ ↗</a>
+      <button class="btn btn-dark" type="button" id="logoutBtn">ออกจากระบบ</button>
+    </div>
+
+    <div class="form-view" id="formView">
+      <div class="form-layout">
+      <div class="form-nav-col">
+        <nav class="form-nav" id="formNav" role="tablist" aria-label="หัวข้อที่แก้ไข"></nav>
+      </div>
+      <form class="form-shell" id="contentForm">
+        <div class="form-head">
+          <h1>กรอกข้อมูลเพื่ออัปเดตเว็บไซต์</h1>
+          <p>แก้ข้อความและรูปภาพในแต่ละส่วนของหน้าเว็บ แล้วกด “บันทึกข้อมูล”
+             ระบบจะนำข้อมูลไปแสดงบนหน้าเว็บทันที</p>
+        </div>
+
+        <details class="form-group is-current" id="newsManager" data-topic="news-new">
+          <summary><span id="newsManagerTitle">เพิ่มข่าวใหม่</span> <span class="count" id="newsCount">ยังไม่มีข่าวที่เพิ่มเอง</span></summary>
+          <div class="fields">
+            <div class="news-tabs" role="tablist" aria-label="เลือกชนิดรายการ">
+              <button class="news-tab is-active" type="button" role="tab" aria-selected="true" data-collection-tab="news">ข่าวสารฝ่ายวิชาการ</button>
+              <button class="news-tab" type="button" role="tab" aria-selected="false" data-collection-tab="awards">ผลงานและความภูมิใจ</button>
+            </div>
+            <p class="news-hint" id="newsHint">ข่าวที่เพิ่มที่นี่จะขึ้นบนหน้าแรก และขึ้นในรายการ “ข่าวอื่นๆ ที่น่าสนใจ” ของหน้า news.html ทันที
+               ไม่ต้องแก้ไฟล์เว็บ</p>
+
+            <div class="field-row">
+              <label for="newsTitle">หัวเรื่องข่าว</label>
+              <textarea id="newsTitle" rows="2" placeholder="พิมพ์หัวเรื่องข่าว"></textarea>
+            </div>
+
+            <div class="news-split">
+              <div class="field-row">
+                <label for="newsTag">หมวดข่าว</label>
+                <input type="text" id="newsTag" placeholder="เช่น ประชาสัมพันธ์">
+              </div>
+              <div class="field-row">
+                <label for="newsDate">วันที่เผยแพร่</label>
+                <input type="text" id="newsDate">
+              </div>
+              <div class="field-row">
+                <label for="newsViews">จำนวนการดู</label>
+                <input type="text" id="newsViews" placeholder="0">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="newsExcerpt">คำโปรย (ข้อความสั้นบนการ์ดหน้าแรก)</label>
+              <textarea id="newsExcerpt" rows="2" placeholder="สรุปข่าวสั้น ๆ หนึ่งถึงสองบรรทัด"></textarea>
+            </div>
+
+            <div class="field-row">
+              <label for="newsBody">เนื้อหาข่าว (ขึ้นย่อหน้าใหม่ = ขึ้นบรรทัดใหม่)</label>
+              <textarea id="newsBody" rows="6" placeholder="พิมพ์เนื้อหาข่าว"></textarea>
+            </div>
+
+            <div class="field-row">
+              <label>รูปภาพของข่าว</label>
+              <div class="fields" id="newsSlots" style="padding:0"></div>
+            </div>
+
+            <div class="news-actions">
+              <span class="news-state" id="newsState">โหมดเพิ่มข่าวใหม่</span>
+              <button class="btn btn-dark btn-xs" type="button" id="newsClearBtn">ล้างฟอร์ม</button>
+              <button class="btn btn-save btn-xs" type="button" id="newsSaveBtn">เพิ่มข่าว</button>
+            </div>
+
+            <div class="news-publish">
+              <div class="news-publish-txt">
+                <b>เผยแพร่ให้ผู้เข้าชมเห็น</b>
+                <span id="newsPublishNote">กด “ดาวน์โหลด news.json” แล้วอัปโหลดไฟล์ทับ news.json เดิมบนเซิร์ฟเวอร์ (โฟลเดอร์เดียวกับ index.html)</span>
+                <span class="news-publish-state" id="newsPublishState"></span>
+              </div>
+              <button class="btn btn-save btn-xs" type="button" id="newsPublishBtn">ดาวน์โหลด news.json</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="form-group" id="newsListGroup" data-topic="news-list">
+          <summary><span id="newsListTitle">ข่าวที่เพิ่มเอง</span> <span class="count" id="newsListCount">0 ข่าว</span></summary>
+          <div class="fields" id="newsList"></div>
+        </details>
+
+        <details class="form-group" id="docManager" data-topic="docs-new">
+          <summary><span>เพิ่มประกาศหรือเอกสาร (PDF)</span> <span class="count" id="docCount">ยังไม่มีรายการ</span></summary>
+          <div class="fields">
+            <div class="news-tabs" role="tablist" aria-label="เลือกชุดรายการ">
+              <button class="news-tab is-active" type="button" role="tab" aria-selected="true" data-doc-group="notices">ประกาศและข่าวสารวิชาการ</button>
+              <button class="news-tab" type="button" role="tab" aria-selected="false" data-doc-group="teaching">ข้อมูลการจัดการเรียนการสอน</button>
+            </div>
+            <p class="news-hint">อัปโหลดไฟล์ PDF จากเครื่อง หรือใส่ลิงก์เอกสาร แล้วกด “เพิ่มรายการ” รายการจะขึ้นในหน้าแรกทันที</p>
+
+            <div class="field-row">
+              <label for="docTitle">หัวเรื่อง</label>
+              <textarea id="docTitle" rows="2" placeholder="พิมพ์หัวเรื่องประกาศหรือเอกสาร"></textarea>
+            </div>
+
+            <div class="news-split">
+              <div class="field-row">
+                <label for="docTag">หมวด</label>
+                <input type="text" id="docTag" placeholder="เช่น ประกาศ, คำสั่ง, สมัครงาน">
+              </div>
+              <div class="field-row">
+                <label for="docDate">วันที่</label>
+                <input type="text" id="docDate">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label>ไฟล์ PDF</label>
+              <div class="img-row">
+                <div class="info"><b id="docFileState">ยังไม่ได้เลือกไฟล์</b><span>ไฟล์ PDF ขนาดไม่เกิน 3 MB</span></div>
+                <button class="btn btn-dark btn-xs" type="button" id="docFilePick">เลือกไฟล์ PDF</button>
+                <button class="btn btn-light btn-xs" type="button" id="docFileClear" hidden>ลบไฟล์</button>
+                <input type="file" id="docFileInput" accept="application/pdf" hidden>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="docLink">หรือใส่ลิงก์เอกสาร (URL)</label>
+              <input type="text" id="docLink" placeholder="https://...">
+            </div>
+
+            <div class="news-actions">
+              <span class="news-state" id="docState">โหมดเพิ่มรายการใหม่</span>
+              <button class="btn btn-dark btn-xs" type="button" id="docClearBtn">ล้างฟอร์ม</button>
+              <button class="btn btn-save btn-xs" type="button" id="docSaveBtn">เพิ่มรายการ</button>
+            </div>
+
+            <div class="news-publish">
+              <div class="news-publish-txt">
+                <b>เผยแพร่ให้ผู้เข้าชมเห็น</b>
+                <span id="docPublishNote">กด “ดาวน์โหลด documents.json” แล้วอัปโหลดไฟล์ทับ documents.json เดิมบนเซิร์ฟเวอร์ (โฟลเดอร์เดียวกับ index.html)</span>
+                <span class="news-publish-state" id="docPublishState"></span>
+              </div>
+              <button class="btn btn-save btn-xs" type="button" id="docPublishBtn">ดาวน์โหลด documents.json</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="form-group" id="docListGroup" data-topic="docs-list">
+          <summary><span>รายการประกาศและเอกสาร</span> <span class="count" id="docListCount">0 รายการ</span></summary>
+          <div class="fields" id="docList"></div>
+        </details>
+
+        <details class="form-group" id="videoManager" data-topic="videos-new">
+          <summary><span>เพิ่มวิดีโอ YouTube</span> <span class="count" id="videoCount">ยังไม่มีรายการ</span></summary>
+          <div class="fields">
+            <p class="news-hint">วางลิงก์วิดีโอ YouTube เช่น https://www.youtube.com/watch?v=XXXXXXXXXXX รายการแรกจะแสดงเป็นวิดีโอหลัก รายการที่เหลืออยู่ด้านข้าง</p>
+
+            <div class="field-row">
+              <label for="videoTitle">หัวเรื่องวิดีโอ</label>
+              <textarea id="videoTitle" rows="2" placeholder="พิมพ์หัวเรื่องวิดีโอ"></textarea>
+            </div>
+
+            <div class="news-split">
+              <div class="field-row">
+                <label for="videoDate">วันที่</label>
+                <input type="text" id="videoDate">
+              </div>
+              <div class="field-row">
+                <label for="videoThumb">รูปปก (URL) ไม่ใส่ก็ได้</label>
+                <input type="text" id="videoThumb" placeholder="เว้นว่าง = ดึงรูปจาก YouTube">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="videoLink">ลิงก์ YouTube</label>
+              <input type="text" id="videoLink" placeholder="https://www.youtube.com/watch?v=...">
+            </div>
+
+            <div class="news-actions">
+              <span class="news-state" id="videoState">โหมดเพิ่มวิดีโอใหม่</span>
+              <button class="btn btn-dark btn-xs" type="button" id="videoClearBtn">ล้างฟอร์ม</button>
+              <button class="btn btn-save btn-xs" type="button" id="videoSaveBtn">เพิ่มวิดีโอ</button>
+            </div>
+
+            <div class="news-publish">
+              <div class="news-publish-txt">
+                <b>เผยแพร่ให้ผู้เข้าชมเห็น</b>
+                <span>กด “ดาวน์โหลด videos.json” แล้วอัปโหลดไฟล์ทับ videos.json เดิมบนเซิร์ฟเวอร์ (โฟลเดอร์เดียวกับ index.html)</span>
+                <span class="news-publish-state" id="videoPublishState"></span>
+              </div>
+              <button class="btn btn-save btn-xs" type="button" id="videoPublishBtn">ดาวน์โหลด videos.json</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="form-group" id="videoListGroup" data-topic="videos-list">
+          <summary><span>รายการวิดีโอ</span> <span class="count" id="videoListCount">0 รายการ</span></summary>
+          <div class="fields" id="videoList"></div>
+        </details>
+
+        <div id="formFields"></div>
+
+        <div class="form-actions">
+          <span class="note">ข้อมูลจะถูกเก็บในเบราว์เซอร์ของเครื่องนี้</span>
+          <button class="btn btn-reset" type="button" id="formResetBtn">คืนค่าเดิม</button>
+          <button class="btn btn-save" type="submit">บันทึกข้อมูล</button>
+        </div>
+      </form>
+      </div>
+
+      <iframe id="formFrame" src="about:blank" title="ข้อมูลหน้าเว็บ"></iframe>
+      <iframe id="execFrame" src="about:blank" title="ข้อมูลหน้าคณะผู้บริหาร"></iframe>
+      <iframe id="newsFrame" src="about:blank" title="ข้อมูลหน้าข่าวสาร"></iframe>
+      <iframe id="awardsFrame" src="about:blank" title="ข้อมูลหน้าผลงานและความภูมิใจ"></iframe>
+    </div>
+
+    <iframe id="editorFrame" title="แก้ไขหน้าเว็บไซต์" src="about:blank" hidden></iframe>
+  </div>
+
+  <div id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="/news-store.js?v=3"></script>
+  <script src="/documents-store.js?v=4"></script>
+  <script src="/videos-store.js?v=2"></script>
+  <script src="/admin.js?v=8"></script>
+</body>
+</html>
